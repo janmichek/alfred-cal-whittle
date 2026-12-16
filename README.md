@@ -2,9 +2,21 @@
 
 # Cal Whittle
 
-Alfred workflow: type `cal <any text>` and get an Apple Calendar event.
+Cal Whittle turns plain language into calendar events. Type `cal <any text>` in Alfred and it creates the matching event in Apple Calendar, powered by a local LLM.
 
 Everything runs locally on macOS.
+
+## Flow
+
+```mermaid
+flowchart TD
+    A["Alfred: cal ..."] --> B["cal-handler.sh<br/>tiny launcher"]
+    B --> C["cal_handler.py<br/>prompt, model call, normalization"]
+    C --> D["Whittle 9B (tg_server, localhost:8080)<br/>parses text → JSON"]
+    C --> E["AppleScript"]
+    E --> F["Apple Calendar event"]
+    F --> G["Notification<br/>click opens the event"]
+```
 
 ## Install
 
@@ -31,46 +43,45 @@ Everything runs locally on macOS.
    rm -rf "$WF/user.workflow.<UID>"
    ln -s "$PWD" "$WF/user.workflow.<UID>"
    ```
-5. **Point it at your local Whittle server** (default `http://127.0.0.1:8080`, auto-started if not running). Either edit the paths at the top of `cal-handler.sh` or export:
+5. **Point it at your local Whittle server** (default `http://127.0.0.1:8080`, auto-started if not running). Put these in `.env` next to the workflow (or export them):
    ```sh
    WHITTLE_SERVER_BIN=~/DEV/whittle-engine/tg_server
    WHITTLE_MODEL=~/models/whittle/whittle-9b-WTG2_0.whittlebin
    WHITTLE_URL=http://127.0.0.1:8080
    ```
-6. **Set your calendar name** in `cal-handler.sh` (`CAL_DEFAULT` and the valid calendars list) to match a calendar in Apple Calendar.
+6. **Set your calendar name**: put `CAL_DEFAULT` (and optionally `CAL_CALENDARS`, a comma-separated list) in `.env` to match a calendar in Apple Calendar.
 7. **Grant permissions on first run**: macOS will ask to let Alfred control Calendar and access your calendars (also under System Settings → Privacy & Security → Automation / Calendars).
 
 Python 3 ships with macOS; if missing, get it from [python.org](https://www.python.org/downloads/).
 
 Then try it: `cal Dentist tomorrow 3pm`.
 
-## Flow
-
-```
- Alfred "cal ..."
-        │
-        ▼
- cal-handler.sh ──► Whittle 9B (tg_server, localhost:8080)
-        │              parses text → JSON
-        ▼
-   Python ── validates JSON, fixes dates/times
-        │
-        ▼
-   AppleScript ──► Apple Calendar event
-        │
-        ▼
-   Notification (click opens the event)
-```
-
 ## Stack
 
 | Piece | Role |
 |---|---|
-| Bash | `cal-handler.sh` orchestrates everything |
+| Bash | `cal-handler.sh` entry point (PATH + exec) |
+| Python 3 | `cal_handler.py` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications) |
 | Whittle 9B via `tg_server` | local LLM, OpenAI-compatible API |
-| Python 3 | JSON extraction and date normalization |
 | AppleScript | creates the event in Calendar |
 | terminal-notifier | success/error notifications |
+
+## Layout
+
+```
+cal-handler.sh                  Alfred entry point (PATH + exec)
+cal_handler.py                  main flow
+calwhittle/
+  config.py                     env/.env, constants, logging
+  query.py                      input normalization, relative dates
+  model.py                      prompt, server check, model call, JSON extraction
+  events.py                     event normalization (dates, calendars)
+  actions.py                    Calendar creation, notifications, click helper
+data/
+  prompt.template               prompt text
+  create_event.applescript      Calendar AppleScript
+tests/                          end-to-end tests with stubs
+```
 
 ## Usage
 
@@ -82,4 +93,6 @@ cal Dentist tomorrow 3pm Prague
 - Timed event with no end → 1 hour
 - Default calendar `janmichek13@gmail.com`; also recognizes `GIGZ`, `EVENTZ`, `ROUTINES`
 
-Logs: `/tmp/cal-ornith.log` and `/tmp/whittle-server.log`.
+Logs: `/tmp/cal-whittle.log` and `/tmp/whittle-server.log`.
+
+Tests: `bash tests/run_tests.sh` (the model, notifications and Calendar are stubbed).

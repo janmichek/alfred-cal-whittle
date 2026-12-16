@@ -107,6 +107,8 @@ run_handler() { # query [fallback-reply]
   : > "$SANDBOX/requests.log"
   printf '%s' "${2:-}" > "$SANDBOX/reply_fallback.txt"
   CAL_LOG="$SANDBOX/cal.log" \
+  CAL_DEFAULT="janmichek13@gmail.com" \
+  CAL_CALENDARS="janmichek13@gmail.com,GIGZ,EVENTZ,ROUTINES" \
   STUB_DIR="$STUB_DIR" \
   TERMINAL_NOTIFIER_BIN="$STUB_DIR/terminal-notifier" \
   OSASCRIPT_BIN="$STUB_DIR/osascript" \
@@ -134,8 +136,8 @@ expect_eq "timed: location" "Praha klinika" "$(event_field 5)"
 expect_eq "timed: description" "Dentist tomorrow 3pm Praha klinika" "$(event_field 6)"
 expect_eq "timed: allDay" "false" "$(event_field 7)"
 expect_match "timed: success notification" "Event added" "$STUB_DIR/notifications.log"
-expect_match "timed: query sent to model" "Dentist tomorrow 3pm Praha klinika" "$SANDBOX/requests.log"
-expect_match "timed: high effort requested" '"reasoning_effort": "high"' "$SANDBOX/requests.log"
+expect_match "timed: query sent to model" "Dentist .*3pm Praha klinika" "$SANDBOX/requests.log"
+expect_match "timed: reasoning off requested" '"reasoning_effort": "off"' "$SANDBOX/requests.log"
 
 # --- 2. all-day multi-day event ----------------------------------------------
 printf '%s' '{"summary":"Dovolená","start":"2026-09-05","end":"2026-09-10","location":"Chorvatsko","description":"Dovolená 5.9. - 10.9. Chorvatsko","calendar":"janmichek13@gmail.com","allDay":true}' > "$SANDBOX/reply.txt"
@@ -190,14 +192,14 @@ run_handler "{query}"
 expect_eq "{query}: exit status" "0" "$STATUS"
 expect_match "{query}: notification" "No input" "$STUB_DIR/notifications.log"
 
-# --- 9. retry with medium effort when the high-effort call returns nothing ---
+# --- 9. retry with low effort when the off-effort call returns nothing -------
 : > "$SANDBOX/reply.txt"
 run_handler "Call mom friday 8pm" '{"summary":"Call mom","start":"2026-09-04 20:00","end":"2026-09-04 21:00","location":"","description":"Call mom friday 8pm","calendar":"janmichek13@gmail.com","allDay":false}'
 expect_eq "fallback: exit status" "0" "$STATUS"
 expect_eq "fallback: summary" "Call mom" "$(event_field 2)"
 expect_eq "fallback: two model calls" "2" "$(grep -c . "$SANDBOX/requests.log")"
-expect_match "fallback: high effort first" '"reasoning_effort": "high"' "$SANDBOX/requests.log"
-expect_match "fallback: medium effort second" '"reasoning_effort": "medium"' "$SANDBOX/requests.log"
+expect_match "fallback: off effort first" '"reasoning_effort": "off"' "$SANDBOX/requests.log"
+expect_match "fallback: low effort second" '"reasoning_effort": "low"' "$SANDBOX/requests.log"
 
 # --- 10. missing end time becomes start + 1h ---------------------------------
 printf '%s' '{"summary":"Standup","start":"2026-09-01 09:00","end":"","location":"","description":"standup","calendar":"janmichek13@gmail.com","allDay":false}' > "$SANDBOX/reply.txt"

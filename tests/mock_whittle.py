@@ -3,7 +3,7 @@
 
 GET  /v1/config           -> {}            (handler's "is the server up?" check)
 POST /v1/chat/completions -> choices[0].message.content read from $MOCK_REPLY
-                            (or $MOCK_REPLY_FALLBACK for a medium-effort retry)
+                            (or $MOCK_REPLY_FALLBACK for a low-effort retry)
 
 Request bodies are appended to $MOCK_REQUESTS so tests can inspect the prompt.
 """
@@ -31,14 +31,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
             f.write(request + b"\n")
         with open(os.environ["MOCK_REPLY"]) as f:
             content = f.read()
-        # The handler retries with reasoning_effort=medium when the high-effort
+        # The handler retries with reasoning_effort=low when the off-effort
         # call returns nothing; let tests script a different reply for that.
         fallback_path = os.environ.get("MOCK_REPLY_FALLBACK")
         try:
             effort = json.loads(request).get("reasoning_effort")
         except ValueError:
             effort = None
-        if effort == "medium" and fallback_path:
+        if effort == "low" and fallback_path:
             with open(fallback_path) as f:
                 fallback = f.read()
             if fallback:
