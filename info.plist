@@ -29,7 +29,7 @@
 	<key>disabled</key>
 	<false/>
 	<key>name</key>
-	<string>Cal</string>
+	<string>Cal Whittle</string>
 	<key>objects</key>
 	<array>
 		<dict>
@@ -91,7 +91,7 @@ Type `cal ` followed by any unstructured text (copy-pasted webpage, email, chat)
 Icons: 512x512 blue calendar with today 28 (icon.png; notifications use icon.icns generated from it)
 Model: Whittle 9B (whittle-9b-WTG2_0.whittlebin in ~/models/whittle)
 Server: tg_server at 127.0.0.1:8080 (auto-started, log /tmp/whittle-server.log)
-Log: `/tmp/cal-ornith.log`
+Log: `/tmp/cal-whittle.log`
 Click handler: `/tmp/cal_click_&lt;UID&gt;.sh`
 
 Test: `cal Dentist tomorrow 3pm Prague`
