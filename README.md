@@ -11,7 +11,7 @@ Everything runs locally on macOS.
 ```mermaid
 flowchart TD
     A["Alfred: cal ..."] --> B["cal-handler.sh<br/>tiny launcher"]
-    B --> C["cal_handler.py<br/>prompt, model call, normalization"]
+    B --> C["cal_handler.ts<br/>prompt, model call, normalization"]
     C --> D["Whittle 9B (tg_server, localhost:8080)<br/>parses text → JSON"]
     C --> E["AppleScript"]
     E --> F["Apple Calendar event"]
@@ -52,7 +52,7 @@ flowchart TD
 6. **Set your calendar name**: put `CAL_DEFAULT` (and optionally `CAL_CALENDARS`, a comma-separated list) in `.env` to match a calendar in Apple Calendar.
 7. **Grant permissions on first run**: macOS will ask to let Alfred control Calendar and access your calendars (also under System Settings → Privacy & Security → Automation / Calendars).
 
-Python 3 ships with macOS; if missing, get it from [python.org](https://www.python.org/downloads/).
+Node.js 23+ is required (the workflow runs TypeScript natively via Node's type stripping): get it from [nodejs.org](https://nodejs.org/).
 
 Then try it: `cal Dentist tomorrow 3pm`.
 
@@ -61,7 +61,7 @@ Then try it: `cal Dentist tomorrow 3pm`.
 | Piece | Role |
 |---|---|
 | Bash | `cal-handler.sh` entry point (PATH + exec) |
-| Python 3 | `cal_handler.py` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications) |
+| TypeScript | `cal_handler.ts` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications), run by Node |
 | Whittle 9B via `tg_server` | local LLM, OpenAI-compatible API |
 | AppleScript | creates the event in Calendar |
 | terminal-notifier | success/error notifications |
@@ -69,17 +69,18 @@ Then try it: `cal Dentist tomorrow 3pm`.
 ## Layout
 
 ```
-cal-handler.sh                  Alfred entry point (PATH + exec)
-cal_handler.py                  main flow
+cal-handler.sh                  Alfred entry point (PATH + exec node)
+cal_handler.ts                  main flow
 calwhittle/
-  config.py                     env/.env, constants, logging
-  query.py                      input normalization, relative dates
-  model.py                      prompt, server check, model call, JSON extraction
-  events.py                     event normalization (dates, calendars)
-  actions.py                    Calendar creation, notifications, click helper
+  config.ts                     env/.env, constants, logging
+  query.ts                      input normalization, relative dates
+  model.ts                      prompt, server check, model call, JSON extraction
+  events.ts                     event normalization (dates, calendars)
+  actions.ts                    Calendar creation, notifications, click helper
 data/
   prompt.template               prompt text
   create_event.applescript      Calendar AppleScript
+package.json                    ESM marker for Node
 tests/                          end-to-end tests with stubs
 ```
 

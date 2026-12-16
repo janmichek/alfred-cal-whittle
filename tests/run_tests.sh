@@ -137,7 +137,7 @@ expect_eq "timed: description" "Dentist tomorrow 3pm Praha klinika" "$(event_fie
 expect_eq "timed: allDay" "false" "$(event_field 7)"
 expect_match "timed: success notification" "Event added" "$STUB_DIR/notifications.log"
 expect_match "timed: query sent to model" "Dentist .*3pm Praha klinika" "$SANDBOX/requests.log"
-expect_match "timed: reasoning off requested" '"reasoning_effort": "off"' "$SANDBOX/requests.log"
+expect_match "timed: reasoning off requested" '"reasoning_effort":"off"' "$SANDBOX/requests.log"
 
 # --- 2. all-day multi-day event ----------------------------------------------
 printf '%s' '{"summary":"Dovolená","start":"2026-09-05","end":"2026-09-10","location":"Chorvatsko","description":"Dovolená 5.9. - 10.9. Chorvatsko","calendar":"janmichek13@gmail.com","allDay":true}' > "$SANDBOX/reply.txt"
@@ -198,8 +198,8 @@ run_handler "Call mom friday 8pm" '{"summary":"Call mom","start":"2026-09-04 20:
 expect_eq "fallback: exit status" "0" "$STATUS"
 expect_eq "fallback: summary" "Call mom" "$(event_field 2)"
 expect_eq "fallback: two model calls" "2" "$(grep -c . "$SANDBOX/requests.log")"
-expect_match "fallback: off effort first" '"reasoning_effort": "off"' "$SANDBOX/requests.log"
-expect_match "fallback: low effort second" '"reasoning_effort": "low"' "$SANDBOX/requests.log"
+expect_match "fallback: off effort first" '"reasoning_effort":"off"' "$SANDBOX/requests.log"
+expect_match "fallback: low effort second" '"reasoning_effort":"low"' "$SANDBOX/requests.log"
 
 # --- 10. missing end time becomes start + 1h ---------------------------------
 printf '%s' '{"summary":"Standup","start":"2026-09-01 09:00","end":"","location":"","description":"standup","calendar":"janmichek13@gmail.com","allDay":false}' > "$SANDBOX/reply.txt"
