@@ -19,7 +19,6 @@ WHITTLE_SERVER_BIN="${WHITTLE_SERVER_BIN:-/Users/yeahboy/DEV/whittle-engine/tg_s
 WHITTLE_MODEL="${WHITTLE_MODEL:-/Users/yeahboy/models/whittle/whittle-9b-WTG2_0.whittlebin}"
 WHITTLE_URL="${WHITTLE_URL:-http://127.0.0.1:8080}"
 # Workflow icon for notifications (icon.icns generated from icon.png)
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 if [ -f "$SCRIPT_DIR/icon.icns" ]; then
   NOTIF_ICON="$SCRIPT_DIR/icon.icns"
 else
