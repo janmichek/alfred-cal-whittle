@@ -88,7 +88,7 @@ Type `cal ` followed by any unstructured text (copy-pasted webpage, email, chat)
 - All-day if no time, +1h default duration otherwise
 - Notification with Glass sound; click opens Calendar focused on new event
 
-Icons: 512x512 blue calendar with today 28
+Icons: 512x512 blue calendar with today 28 (icon.png; notifications use icon.icns generated from it)
 Model: Whittle 9B (whittle-9b-WTG2_0.whittlebin in ~/models/whittle)
 Server: tg_server at 127.0.0.1:8080 (auto-started, log /tmp/whittle-server.log)
 Log: `/tmp/cal-ornith.log`
