@@ -3,6 +3,15 @@ set -euo pipefail
 
 # Ensure PATH includes Homebrew, local bins, ollama for Alfred's minimal env
 export PATH="/opt/homebrew/bin:/usr/local/bin:/Users/yeahboi/.local/bin:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
+# Resolve this script's real location (the Alfred workflow entry is a symlink into this repo)
+SELF="$0"
+while [ -L "$SELF" ]; do
+  _t="$(readlink "$SELF")"
+  case "$_t" in /*) SELF="$_t" ;; *) SELF="$(dirname "$SELF")/$_t" ;; esac
+done
+SCRIPT_DIR="$(cd "$(dirname "$SELF")" && pwd)"
+# Clickable notification helper (see CalNotifier.swift / build-notifier.sh)
+NOTIFIER_BIN="$SCRIPT_DIR/CalNotifier.app/Contents/MacOS/CalNotifier"
 # Define absolute fallbacks
 TERMINAL_NOTIFIER_BIN="${TERMINAL_NOTIFIER_BIN:-$(which terminal-notifier 2>/dev/null || echo /opt/homebrew/bin/terminal-notifier)}"
 PYTHON_BIN="${PYTHON_BIN:-$(which python3 2>/dev/null || echo /usr/bin/python3)}"
@@ -40,7 +49,11 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 log "=== NEW REQUEST ==="
 log "QUERY: $QUERY"
 # Immediate feedback so Alfred does not appear to hang for 20s while ornith thinks
-"$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -subtitle "Parsing with Whittle…" -message "${QUERY:0:80}" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" -group "cal-parsing" 2>/dev/null || true
+if [ -x "$NOTIFIER_BIN" ]; then
+  "$NOTIFIER_BIN" post "" "Calendar ⏳" "Parsing with Whittle…" "${QUERY:0:80}" "cal-parsing" 2>/dev/null || true
+else
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -subtitle "Parsing with Whittle…" -message "${QUERY:0:80}" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" -group "cal-parsing" 2>/dev/null || true
+fi
 
 if [ -z "$QUERY" ]; then
   "$TERMINAL_NOTIFIER_BIN" -title "Calendar" -subtitle "❌ No input" -message "Type: cal <text>  e.g. cal Dentist tomorrow 3pm" -sound Basso -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null || osascript -e 'display notification "Type: cal <text>" with title "Calendar" subtitle "No input" sound name "Basso"'
@@ -468,26 +481,23 @@ if echo "$CREATE_OUT" | grep -q "Created event"; then
     NOTIF_MSG=$(echo "$NOTIF_MSG" | cut -c1-120)
   fi
 
-  # Build execute command for click: open the created event's detail in Calendar.
-  # Calendar's own deep link ical://ekevent/<uid>?method=show&options=more maps to
-  # showEvent:openInspector:inspectorType: - it navigates to the event AND opens
-  # its detail popover (verified on Calendar 27.0).
+  # Click action: open the created event's detail in Calendar.
+  # ical://ekevent/<uid>?method=show&options=more is Calendar's own deep link
+  # (maps to showEvent:openInspector:inspectorType:).
   UID_ENC=$("$PYTHON_BIN" -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$EVENT_UID")
-  CLICK_SCRIPT="/tmp/cal_click_${EVENT_UID}.sh"
-  cat > "$CLICK_SCRIPT" <<CLICK_EOF
-#!/bin/bash
-# Click handler: open newly created event's detail view in Calendar
-open "ical://ekevent/${UID_ENC}?method=show&options=more" 2>/dev/null || open -a Calendar
-CLICK_EOF
-  chmod +x "$CLICK_SCRIPT"
+  CLICK_URL="ical://ekevent/${UID_ENC}?method=show&options=more"
 
-  # Send silent notification (Tink already played 3x above)
-  # Use appIcon Calendar for reliable notification (sender spoof blocked on Sequoia)
   # Dismiss parsing notification
-  "$TERMINAL_NOTIFIER_BIN" -remove "cal-parsing" 2>/dev/null || true
-  "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null \
-  || "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null \
-  || osascript -e "display notification \"$NOTIF_MSG\" with title \"$NOTIF_TITLE\" subtitle \"$NOTIF_SUBTITLE\"" 2>/dev/null
+  "$NOTIFIER_BIN" remove "cal-parsing" 2>/dev/null || "$TERMINAL_NOTIFIER_BIN" -remove "cal-parsing" 2>/dev/null || true
+
+  # Send silent notification (Glass already played above); clicking it opens the event
+  if [ -x "$NOTIFIER_BIN" ] && "$NOTIFIER_BIN" post "$CLICK_URL" "$NOTIF_TITLE" "$NOTIF_SUBTITLE" "$NOTIF_MSG" "cal-$EVENT_UID" 2>/dev/null; then
+    log "Notification posted via CalNotifier"
+  else
+    "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -open "$CLICK_URL" -group "cal-$EVENT_UID" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null \
+    || osascript -e "display notification \"$NOTIF_MSG\" with title \"$NOTIF_TITLE\" subtitle \"$NOTIF_SUBTITLE\"" 2>/dev/null
+    log "Notification posted via fallback"
+  fi
 
   log "Notification sent for $EVENT_UID"
 
