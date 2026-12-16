@@ -7,7 +7,12 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 APP="$DIR/CalNotifier.app"
 
 rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS"
+mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+
+# The notification shows this app's icon - give it the workflow icon.
+if [ -f "$DIR/icon.icns" ]; then
+  cp "$DIR/icon.icns" "$APP/Contents/Resources/AppIcon.icns"
+fi
 
 swiftc -O -o "$APP/Contents/MacOS/CalNotifier" "$DIR/CalNotifier.swift"
 
@@ -24,6 +29,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 	<string>CalNotifier</string>
 	<key>CFBundleExecutable</key>
 	<string>CalNotifier</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
