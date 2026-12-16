@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>bundleid</key>
+	<string>com.janmichek.cal-ornith</string>
+	<key>category</key>
+	<string>Tools</string>
+	<key>connections</key>
+	<dict>
+		<key>A1B2C3D4-1111-4A2B-8C3D-123456789ABC</key>
+		<array>
+			<dict>
+				<key>destinationuid</key>
+				<string>B2C3D4E5-2222-4B3C-9D4E-23456789ABCD</string>
+				<key>modifiers</key>
+				<integer>0</integer>
+				<key>modifiersubtext</key>
+				<string></string>
+				<key>vitoclose</key>
+				<false/>
+			</dict>
+		</array>
+	</dict>
+	<key>createdby</key>
+	<string>janmichek13@gmail.com via Whittle 9B</string>
+	<key>description</key>
+	<string>Parse text to calendar event</string>
+	<key>disabled</key>
+	<false/>
+	<key>name</key>
+	<string>Cal</string>
+	<key>objects</key>
+	<array>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>argumenttype</key>
+				<integer>0</integer>
+				<key>keyword</key>
+				<string>cal</string>
+				<key>subtext</key>
+				<string>Paste any messy text → Whittle creates calendar event (default janmichek13@gmail.com)</string>
+				<key>text</key>
+				<string>Create calendar event via Whittle</string>
+				<key>withspace</key>
+				<true/>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.input.keyword</string>
+			<key>uid</key>
+			<string>A1B2C3D4-1111-4A2B-8C3D-123456789ABC</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>concurrently</key>
+				<true/>
+				<key>escaping</key>
+				<integer>102</integer>
+				<key>script</key>
+				<string>./cal-handler.sh "$1"</string>
+				<key>scriptargtype</key>
+				<integer>1</integer>
+				<key>scriptfile</key>
+				<string></string>
+				<key>type</key>
+				<integer>0</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.action.script</string>
+			<key>uid</key>
+			<string>B2C3D4E5-2222-4B3C-9D4E-23456789ABCD</string>
+			<key>version</key>
+			<integer>2</integer>
+		</dict>
+	</array>
+	<key>readme</key>
+	<string>## Cal Whittle — local AI calendar
+
+Type `cal ` followed by any unstructured text (copy-pasted webpage, email, chat) and press Enter.
+
+- Local model `Whittle 9B` via `tg_server` (OpenAI-compatible, ~/DEV/whittle-engine) parses dates/times/locations
+- Creates Apple Calendar event via AppleScript
+- Default calendar `janmichek13@gmail.com` (if not specified). Recognizes GIGZ/EVENTZ/ROUTINES.
+- All-day if no time, +1h default duration otherwise
+- Notification with Glass sound; click opens Calendar focused on new event
+
+Icons: 512x512 blue calendar with today 28
+Model: Whittle 9B (whittle-9b-WTG2_0.whittlebin in ~/models/whittle)
+Server: tg_server at 127.0.0.1:8080 (auto-started, log /tmp/whittle-server.log)
+Log: `/tmp/cal-ornith.log`
+Click handler: `/tmp/cal_click_&lt;UID&gt;.sh`
+
+Test: `cal Dentist tomorrow 3pm Prague`
+Test: `cal Dovolená 5.9.-10.9. Chorvatsko`
+Test: `cal AI Hackathon 15.9. 18:00-22:00 Parallel Polis`</string>
+	<key>uidata</key>
+	<dict>
+		<key>A1B2C3D4-1111-4A2B-8C3D-123456789ABC</key>
+		<dict>
+			<key>xpos</key>
+			<real>100</real>
+			<key>ypos</key>
+			<real>100</real>
+		</dict>
+		<key>B2C3D4E5-2222-4B3C-9D4E-23456789ABCD</key>
+		<dict>
+			<key>xpos</key>
+			<real>350</real>
+			<key>ypos</key>
+			<real>100</real>
+		</dict>
+	</dict>
+	<key>userconfigurationconfig</key>
+	<array/>
+	<key>webaddress</key>
+	<string>https://github.com/gabrielkoerich/skills/blob/main/apple-calendar/SKILL.md</string>
+</dict>
+</plist>
