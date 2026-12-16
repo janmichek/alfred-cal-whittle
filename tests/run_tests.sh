@@ -252,6 +252,15 @@ run_handler "   "
 expect_eq "whitespace query: exit status" "0" "$STATUS"
 expect_match "whitespace query: notification" "No input" "$STUB_DIR/notifications.log"
 
+# --- 18. relative dates are pre-resolved before the model sees them ---------
+# Czech words often end in a non-ASCII letter, which ASCII \b would not match.
+printf '%s' '{"summary":"Kino","start":"2026-12-18 20:00","end":"2026-12-18 21:00","location":"","description":"pozítří kino 20:00","calendar":"janmichek13@gmail.com","allDay":false}' > "$SANDBOX/reply.txt"
+run_handler "pozítří kino 20:00"
+IN_TWO_DAYS=$(python3 -c 'from datetime import date, timedelta; print(date.today() + timedelta(days=2))')
+expect_eq "date pre: exit status" "0" "$STATUS"
+expect_match "date pre: pozítří resolved to $IN_TWO_DAYS" "$IN_TWO_DAYS kino 20:00" "$SANDBOX/requests.log"
+expect_no_match "date pre: raw pozítří not sent" "pozítří" "$SANDBOX/requests.log"
+
 # --- summary ----------------------------------------------------------------
 echo
 echo "$PASS passed, $FAIL failed"
