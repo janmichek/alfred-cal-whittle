@@ -6,6 +6,7 @@ export PATH="/opt/homebrew/bin:/usr/local/bin:/Users/yeahboi/.local/bin:/usr/bin
 # Define absolute fallbacks
 TERMINAL_NOTIFIER_BIN="${TERMINAL_NOTIFIER_BIN:-$(which terminal-notifier 2>/dev/null || echo /opt/homebrew/bin/terminal-notifier)}"
 PYTHON_BIN="${PYTHON_BIN:-$(which python3 2>/dev/null || echo /usr/bin/python3)}"
+OSASCRIPT_BIN="${OSASCRIPT_BIN:-osascript}"
 WHITTLE_SERVER_BIN="${WHITTLE_SERVER_BIN:-/Users/yeahboy/DEV/whittle-engine/tg_server}"
 WHITTLE_MODEL="${WHITTLE_MODEL:-/Users/yeahboy/models/whittle/whittle-9b-WTG2_0.whittlebin}"
 WHITTLE_URL="${WHITTLE_URL:-http://127.0.0.1:8080}"
@@ -39,7 +40,7 @@ QUERY="$(echo "$QUERY" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
 # which the model's tokenizer rejects ("tokenize failed").
 QUERY=$(QUERY="$QUERY" "$PYTHON_BIN" -c 'import os, unicodedata; print(unicodedata.normalize("NFC", os.environ.get("QUERY", "")), end="")')
 
-LOG="/tmp/cal-ornith.log"
+LOG="${CAL_LOG:-/tmp/cal-ornith.log}"
 CAL_DEFAULT="janmichek13@gmail.com"
 
 log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
@@ -47,10 +48,10 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 log "=== NEW REQUEST ==="
 log "QUERY: $QUERY"
 # Immediate feedback so Alfred does not appear to hang for 20s while ornith thinks
-"$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -subtitle "Parsing with Whittle…" -message "${QUERY:0:80}" -appIcon "$NOTIF_ICON" -group "cal-parsing" 2>/dev/null || true
+"$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -message "Parsing: ${QUERY:0:80}" -appIcon "$NOTIF_ICON" -group "cal-parsing" 2>/dev/null || true
 
 if [ -z "$QUERY" ]; then
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar" -subtitle "❌ No input" -message "Type: cal <text>  e.g. cal Dentist tomorrow 3pm" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e 'display notification "Type: cal <text>" with title "Calendar" subtitle "No input" sound name "Basso"'
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar" -subtitle "❌ No input" -message "Type: cal <text>  e.g. cal Dentist tomorrow 3pm" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || "$OSASCRIPT_BIN" -e 'display notification "Type: cal <text>" with title "Calendar" subtitle "No input" sound name "Basso"'
   log "Empty query, notified"
   exit 0
 fi
@@ -175,7 +176,7 @@ log "Extracted JSON: $JSON"
 
 if [ -z "$JSON" ] || [ "$JSON" = "" ]; then
   log "No JSON extracted"
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse failed" -message "Could not parse: $QUERY" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e 'display notification "Could not parse" with title "Calendar" subtitle "Parse failed" sound name "Basso"'
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse failed" -message "Could not parse: $QUERY" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || "$OSASCRIPT_BIN" -e 'display notification "Could not parse" with title "Calendar" subtitle "Parse failed" sound name "Basso"'
   # Also log full model output for debug
   echo "$PI_OUTPUT" >> "$LOG"
   exit 1
@@ -183,7 +184,7 @@ fi
 
 # Validate and normalize via python, then create event
 # This python script will: parse JSON, sanitize, call cal-create.sh, and output result
-PYTHON_RESULT=$(echo "$JSON" | QUERY="$QUERY" python3 -c "
+PYTHON_RESULT=$(echo "$JSON" | QUERY="$QUERY" "$PYTHON_BIN" -c "
 import json, sys, os, re, subprocess, shlex
 from datetime import datetime, timedelta
 
@@ -353,7 +354,7 @@ log "Creating event: cal=$CALENDAR summary=$SUMMARY start=$START end=$END loc=$L
 
 # Create event directly via AppleScript (no external skill dependency)
 create_calendar_event() {
-  osascript - "$1" "$2" "$3" "$4" "$5" "$6" "$7" <<'APPLESCRIPT' 2>&1
+  "$OSASCRIPT_BIN" - "$1" "$2" "$3" "$4" "$5" "$6" "$7" <<'APPLESCRIPT' 2>&1
 on run argv
   set calName to item 1 of argv
   set evSummary to item 2 of argv
@@ -466,13 +467,11 @@ if echo "$CREATE_OUT" | grep -q "Created event"; then
   fi
 
   # Escape for notification
-  NOTIF_TITLE="Calendar ✓  $SUMMARY"
-  NOTIF_SUBTITLE="$DATE_STR • $CALENDAR"
+  NOTIF_TITLE="✅ Event added: $SUMMARY"
+  NOTIF_SUBTITLE="$DATE_STR"
+  NOTIF_MSG=""
   if [ -n "$LOCATION" ]; then
     NOTIF_MSG="📍 $LOCATION"
-  else
-    NOTIF_MSG="📝 $DESCRIPTION"
-    NOTIF_MSG=$(echo "$NOTIF_MSG" | cut -c1-120)
   fi
 
   # Build execute command for click: open the created event's detail in Calendar.
@@ -494,7 +493,7 @@ CLICK_EOF
   "$TERMINAL_NOTIFIER_BIN" -remove "cal-parsing" 2>/dev/null || true
   "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "$NOTIF_ICON" 2>/dev/null \
   || "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "$NOTIF_ICON" 2>/dev/null \
-  || osascript -e "display notification \"$NOTIF_MSG\" with title \"$NOTIF_TITLE\" subtitle \"$NOTIF_SUBTITLE\"" 2>/dev/null
+  || "$OSASCRIPT_BIN" -e "display notification \"$NOTIF_MSG\" with title \"$NOTIF_TITLE\" subtitle \"$NOTIF_SUBTITLE\"" 2>/dev/null
 
   log "Notification sent for $EVENT_UID"
 
@@ -503,7 +502,7 @@ CLICK_EOF
   exit 0
 else
   log "Create failed final: $CREATE_OUT"
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Create failed" -message "$CREATE_OUT" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e "display notification \"$CREATE_OUT\" with title \"Calendar\" subtitle \"Create failed\" sound name \"Basso\""
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Create failed" -message "$CREATE_OUT" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || "$OSASCRIPT_BIN" -e "display notification \"$CREATE_OUT\" with title \"Calendar\" subtitle \"Create failed\" sound name \"Basso\""
   echo "Failed: $CREATE_OUT"
   exit 1
 fi
