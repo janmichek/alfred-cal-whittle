@@ -9,6 +9,13 @@ PYTHON_BIN="${PYTHON_BIN:-$(which python3 2>/dev/null || echo /usr/bin/python3)}
 WHITTLE_SERVER_BIN="${WHITTLE_SERVER_BIN:-/Users/yeahboy/DEV/whittle-engine/tg_server}"
 WHITTLE_MODEL="${WHITTLE_MODEL:-/Users/yeahboy/models/whittle/whittle-9b-WTG2_0.whittlebin}"
 WHITTLE_URL="${WHITTLE_URL:-http://127.0.0.1:8080}"
+# Workflow icon for notifications (icon.icns generated from icon.png)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -f "$SCRIPT_DIR/icon.icns" ]; then
+  NOTIF_ICON="$SCRIPT_DIR/icon.icns"
+else
+  NOTIF_ICON="$SCRIPT_DIR/icon.png"
+fi
 
 # Alfred cal workflow - Whittle 9B via tg_server (OpenAI-compatible) + Apple Calendar
 # Input: $1 or {query} via Alfred, also handles multi-arg join
@@ -40,10 +47,10 @@ log() { echo "[$(date '+%Y-%m-%d %H:%M:%S')] $*" >> "$LOG"; }
 log "=== NEW REQUEST ==="
 log "QUERY: $QUERY"
 # Immediate feedback so Alfred does not appear to hang for 20s while ornith thinks
-"$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -subtitle "Parsing with Whittle…" -message "${QUERY:0:80}" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" -group "cal-parsing" 2>/dev/null || true
+"$TERMINAL_NOTIFIER_BIN" -title "Calendar ⏳" -subtitle "Parsing with Whittle…" -message "${QUERY:0:80}" -appIcon "$NOTIF_ICON" -group "cal-parsing" 2>/dev/null || true
 
 if [ -z "$QUERY" ]; then
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar" -subtitle "❌ No input" -message "Type: cal <text>  e.g. cal Dentist tomorrow 3pm" -sound Basso -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null || osascript -e 'display notification "Type: cal <text>" with title "Calendar" subtitle "No input" sound name "Basso"'
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar" -subtitle "❌ No input" -message "Type: cal <text>  e.g. cal Dentist tomorrow 3pm" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e 'display notification "Type: cal <text>" with title "Calendar" subtitle "No input" sound name "Basso"'
   log "Empty query, notified"
   exit 0
 fi
@@ -168,7 +175,7 @@ log "Extracted JSON: $JSON"
 
 if [ -z "$JSON" ] || [ "$JSON" = "" ]; then
   log "No JSON extracted"
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse failed" -message "Could not parse: $QUERY" -sound Basso -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null || osascript -e 'display notification "Could not parse" with title "Calendar" subtitle "Parse failed" sound name "Basso"'
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse failed" -message "Could not parse: $QUERY" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e 'display notification "Could not parse" with title "Calendar" subtitle "Parse failed" sound name "Basso"'
   # Also log full model output for debug
   echo "$PI_OUTPUT" >> "$LOG"
   exit 1
@@ -327,7 +334,7 @@ PY_EXIT=$?
 log "Python normalize exit $PY_EXIT result: $PYTHON_RESULT"
 if [ $PY_EXIT -ne 0 ]; then
   log "Python failed"
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse error" -message "$PYTHON_RESULT" -sound Basso -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null || true
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Parse error" -message "$PYTHON_RESULT" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || true
   exit 1
 fi
 
@@ -482,11 +489,11 @@ CLICK_EOF
   chmod +x "$CLICK_SCRIPT"
 
   # Send silent notification (Tink already played 3x above)
-  # Use appIcon Calendar for reliable notification (sender spoof blocked on Sequoia)
+  # Use the workflow icon for the notification (icon.icns generated from icon.png)
   # Dismiss parsing notification
   "$TERMINAL_NOTIFIER_BIN" -remove "cal-parsing" 2>/dev/null || true
-  "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null \
-  || "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null \
+  "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "$NOTIF_ICON" 2>/dev/null \
+  || "$TERMINAL_NOTIFIER_BIN" -title "$NOTIF_TITLE" -subtitle "$NOTIF_SUBTITLE" -message "$NOTIF_MSG" -execute "$CLICK_SCRIPT" -group "cal-$EVENT_UID" -appIcon "$NOTIF_ICON" 2>/dev/null \
   || osascript -e "display notification \"$NOTIF_MSG\" with title \"$NOTIF_TITLE\" subtitle \"$NOTIF_SUBTITLE\"" 2>/dev/null
 
   log "Notification sent for $EVENT_UID"
@@ -496,7 +503,7 @@ CLICK_EOF
   exit 0
 else
   log "Create failed final: $CREATE_OUT"
-  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Create failed" -message "$CREATE_OUT" -sound Basso -appIcon "/System/Applications/Calendar.app/Contents/Resources/AppIcon.icns" 2>/dev/null || osascript -e "display notification \"$CREATE_OUT\" with title \"Calendar\" subtitle \"Create failed\" sound name \"Basso\""
+  "$TERMINAL_NOTIFIER_BIN" -title "Calendar ❌" -subtitle "Create failed" -message "$CREATE_OUT" -sound Basso -appIcon "$NOTIF_ICON" 2>/dev/null || osascript -e "display notification \"$CREATE_OUT\" with title \"Calendar\" subtitle \"Create failed\" sound name \"Basso\""
   echo "Failed: $CREATE_OUT"
   exit 1
 fi
