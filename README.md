@@ -8,9 +8,11 @@ Everything runs locally on macOS.
 
 ## Demo
 
-<video src="media/demo.mp4" controls muted loop playsinline width="510"></video>
+Watch what it can do:
 
-[Watch the demo (media/demo.mp4)](media/demo.mp4) if it doesn't play inline.
+![Demo: creating a calendar event with `cal`](media/demo.gif)
+
+[Full-quality video (media/demo.mp4)](media/demo.mp4)
 
 ## Flow
 
@@ -23,6 +25,30 @@ flowchart TD
     E --> F["Apple Calendar event"]
     F --> G["Notification<br/>click opens the event"]
 ```
+
+## Stack
+
+| Piece | Role |
+|---|---|
+| Bash | `cal-launcher.sh` entry point (PATH + exec) |
+| TypeScript | `cal-handler.ts` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications), run by Node |
+| Whittle 9B via `tg_server` | local LLM, OpenAI-compatible API |
+| AppleScript | creates the event in Calendar |
+| terminal-notifier | success/error notifications |
+
+
+## Usage
+
+```
+cal Dentist tomorrow 3pm Prague
+```
+
+- No time given → all-day event
+- Timed event with no end → 1 hour
+
+Logs: `/tmp/cal-whittle.log` and `/tmp/whittle-server.log`.
+
+Tests: `bash tests/run_tests.sh` (the model, notifications and Calendar are stubbed).
 
 ## Install
 
@@ -61,30 +87,6 @@ flowchart TD
 Node.js 23+ is required (the workflow runs TypeScript natively via Node's type stripping): get it from [nodejs.org](https://nodejs.org/).
 
 Then try it: `cal Dentist tomorrow 3pm`.
-
-## Stack
-
-| Piece | Role |
-|---|---|
-| Bash | `cal-launcher.sh` entry point (PATH + exec) |
-| TypeScript | `cal-handler.ts` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications), run by Node |
-| Whittle 9B via `tg_server` | local LLM, OpenAI-compatible API |
-| AppleScript | creates the event in Calendar |
-| terminal-notifier | success/error notifications |
-
-
-## Usage
-
-```
-cal Dentist tomorrow 3pm Prague
-```
-
-- No time given → all-day event
-- Timed event with no end → 1 hour
-
-Logs: `/tmp/cal-whittle.log` and `/tmp/whittle-server.log`.
-
-Tests: `bash tests/run_tests.sh` (the model, notifications and Calendar are stubbed).
 
 ## Evals
 
