@@ -5,4 +5,4 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 export PATH="${EXTRA_PATH:-/opt/homebrew/bin:/usr/local/bin}:/usr/bin:/bin:/usr/sbin:/sbin:$PATH"
-exec "${NODE_BIN:-node}" "$SCRIPT_DIR/cal_handler.ts" "$@"
+exec "${NODE_BIN:-node}" "$SCRIPT_DIR/cal-handler.ts" "$@"

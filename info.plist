@@ -61,7 +61,7 @@
 				<key>escaping</key>
 				<integer>102</integer>
 				<key>script</key>
-				<string>./cal-handler.sh "$1"</string>
+				<string>./cal-launcher.sh "$1"</string>
 				<key>scriptargtype</key>
 				<integer>1</integer>
 				<key>scriptfile</key>
@@ -88,7 +88,7 @@ Type `cal ` followed by any unstructured text (copy-pasted webpage, email, chat)
 - All-day if no time, +1h default duration otherwise
 - Notification with Glass sound; click opens Calendar focused on new event
 
-Icons: 512x512 blue calendar with today 28 (icon.png; notifications use icon.icns generated from it)
+Icons: 512x512 blue calendar with today 28 (media/icon.png; notifications use media/icon.icns generated from it)
 Model: Whittle 9B (whittle-9b-WTG2_0.whittlebin in ~/models/whittle)
 Server: tg_server at 127.0.0.1:8080 (auto-started, log /tmp/whittle-server.log)
 Log: `/tmp/cal-whittle.log`

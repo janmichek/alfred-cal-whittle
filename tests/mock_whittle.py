@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Minimal OpenAI-compatible stub of tg_server for cal-handler tests.
+"""Minimal OpenAI-compatible stub of tg_server for cal-launcher tests.
 
 GET  /v1/config           -> {}            (handler's "is the server up?" check)
 POST /v1/chat/completions -> choices[0].message.content read from $MOCK_REPLY

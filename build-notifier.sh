@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build CalNotifier.app - the clickable notification helper used by cal-handler.sh.
+# Build CalNotifier.app - the clickable notification helper used by cal-handler.ts.
 # Requires only the Xcode Command Line Tools (swiftc).
 set -euo pipefail
 
@@ -10,8 +10,8 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 # The notification shows this app's icon - give it the workflow icon.
-if [ -f "$DIR/icon.icns" ]; then
-  cp "$DIR/icon.icns" "$APP/Contents/Resources/AppIcon.icns"
+if [ -f "$DIR/media/icon.icns" ]; then
+  cp "$DIR/media/icon.icns" "$APP/Contents/Resources/AppIcon.icns"
 fi
 
 swiftc -O -o "$APP/Contents/MacOS/CalNotifier" "$DIR/CalNotifier.swift"

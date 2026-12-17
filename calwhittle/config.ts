@@ -59,7 +59,8 @@ export const CAL_LOG = env("CAL_LOG", "/tmp/cal-whittle.log");
 // External commands
 export const TERMINAL_NOTIFIER_BIN = env("TERMINAL_NOTIFIER_BIN", "terminal-notifier");
 export const OSASCRIPT_BIN = env("OSASCRIPT_BIN", "osascript");
-export const NOTIF_ICON = join(BASE_DIR, existsSync(join(BASE_DIR, "icon.icns")) ? "icon.icns" : "icon.png");
+export const MEDIA_DIR = join(BASE_DIR, "media");
+export const NOTIF_ICON = join(MEDIA_DIR, existsSync(join(MEDIA_DIR, "icon.icns")) ? "icon.icns" : "icon.png");
 
 export function log(message: string): void {
   const now = new Date();

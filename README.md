@@ -1,4 +1,4 @@
-![Cal Whittle](title.png)
+![Cal Whittle](media/title.png)
 
 # Cal Whittle
 
@@ -6,12 +6,18 @@ Cal Whittle turns plain language into calendar events. Type `cal <any text>` in 
 
 Everything runs locally on macOS.
 
+## Demo
+
+<video src="media/demo.mp4" controls muted loop playsinline width="510"></video>
+
+[Watch the demo (media/demo.mp4)](media/demo.mp4) if it doesn't play inline.
+
 ## Flow
 
 ```mermaid
 flowchart TD
-    A["Alfred: cal ..."] --> B["cal-handler.sh<br/>tiny launcher"]
-    B --> C["cal_handler.ts<br/>prompt, model call, normalization"]
+    A["Alfred: cal ..."] --> B["cal-launcher.sh<br/>tiny launcher"]
+    B --> C["cal-handler.ts<br/>prompt, model call, normalization"]
     C --> D["Whittle 9B (tg_server, localhost:8080)<br/>parses text → JSON"]
     C --> E["AppleScript"]
     E --> F["Apple Calendar event"]
@@ -60,8 +66,8 @@ Then try it: `cal Dentist tomorrow 3pm`.
 
 | Piece | Role |
 |---|---|
-| Bash | `cal-handler.sh` entry point (PATH + exec) |
-| TypeScript | `cal_handler.ts` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications), run by Node |
+| Bash | `cal-launcher.sh` entry point (PATH + exec) |
+| TypeScript | `cal-handler.ts` main flow plus `calwhittle/` modules (prompt, model call, JSON extraction, date normalization, Calendar creation, notifications), run by Node |
 | Whittle 9B via `tg_server` | local LLM, OpenAI-compatible API |
 | AppleScript | creates the event in Calendar |
 | terminal-notifier | success/error notifications |
@@ -79,3 +85,12 @@ cal Dentist tomorrow 3pm Prague
 Logs: `/tmp/cal-whittle.log` and `/tmp/whittle-server.log`.
 
 Tests: `bash tests/run_tests.sh` (the model, notifications and Calendar are stubbed).
+
+## Evals
+
+Write-ups of the evaluations run against Cal Whittle's calendar parsing:
+
+| eval | question |
+|---|---|
+| [`relative-date-preresolution`](eval/relative-date-preresolution.md) | Does resolving relative dates before the model sees them help at `reasoning_effort=off`, and what does it cost? |
+| [`whittle-vs-ornith`](eval/whittle-vs-ornith.md) | Which model and reasoning setting parses calendar prompts best, and at what speed? |

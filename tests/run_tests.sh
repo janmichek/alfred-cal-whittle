@@ -1,5 +1,5 @@
 #!/bin/bash
-# End-to-end tests for cal-handler.sh.
+# End-to-end tests for cal-launcher.sh.
 #
 # The model server, terminal-notifier and AppleScript are replaced by stubs, so
 # nothing touches the network, notifications or Calendar. Each case feeds a
@@ -10,8 +10,8 @@
 set -u
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-HANDLER="$ROOT/cal-handler.sh"
-SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/cal-handler-tests.XXXXXX")"
+HANDLER="$ROOT/cal-launcher.sh"
+SANDBOX="$(mktemp -d "${TMPDIR:-/tmp}/cal-launcher-tests.XXXXXX")"
 STUB_DIR="$SANDBOX/stubs"
 SERVER_PID=""
 STATUS=0
