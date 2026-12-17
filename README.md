@@ -66,23 +66,6 @@ Then try it: `cal Dentist tomorrow 3pm`.
 | AppleScript | creates the event in Calendar |
 | terminal-notifier | success/error notifications |
 
-## Layout
-
-```
-cal-handler.sh                  Alfred entry point (PATH + exec node)
-cal_handler.ts                  main flow
-calwhittle/
-  config.ts                     env/.env, constants, logging
-  query.ts                      input normalization, relative dates
-  model.ts                      prompt, server check, model call, JSON extraction
-  events.ts                     event normalization (dates, calendars)
-  actions.ts                    Calendar creation, notifications, click helper
-data/
-  prompt.template               prompt text
-  create_event.applescript      Calendar AppleScript
-package.json                    ESM marker for Node
-tests/                          end-to-end tests with stubs
-```
 
 ## Usage
 
@@ -92,7 +75,6 @@ cal Dentist tomorrow 3pm Prague
 
 - No time given → all-day event
 - Timed event with no end → 1 hour
-- Default calendar `janmichek13@gmail.com`; also recognizes `GIGZ`, `EVENTZ`, `ROUTINES`
 
 Logs: `/tmp/cal-whittle.log` and `/tmp/whittle-server.log`.
 
