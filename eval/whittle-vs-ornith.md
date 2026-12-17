@@ -46,5 +46,3 @@ the extra quality cost in speed?
 - `whittle:medium` matches that quality but is ~3x slower; `whittle:high` (the production setting) had 2 requests over the 90 s timeout.
 - With thinking off, both models lose date accuracy - worst for `whittle:off` (45%), which also invents "now" as the event time.
 - Recurring bug across configs: "Friday" is computed as Saturday (weekday off-by-one).
-
-Raw data: local run dir `20261216-210037` (`runs.jsonl`, `summary.md`, `classification.md`), not committed.
