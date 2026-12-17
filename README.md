@@ -12,8 +12,6 @@ Watch what it can do:
 
 ![Demo: creating a calendar event with `cal`](media/demo.gif)
 
-[Full-quality video (media/demo.mp4)](media/demo.mp4)
-
 ## Flow
 
 ```mermaid
